@@ -1,0 +1,481 @@
+/* 画布与预览。白字模式只在 #stage 内切换为深色背景。 */
+
+#stage {
+  --fg: #1d1d1f;
+  --chip: #f0f0f2;
+  --chip2: #e4e4e8;
+  --face: #fff;
+  --btn: #fff;
+  --bartext: #3f3f45;
+  --alert: #c8453d;
+  --alt: #4c82f7;
+  position: relative;
+  background: #fff;
+  border-radius: 20px;
+  min-height: 380px;
+  transition: background 0.3s;
+  touch-action: manipulation;
+}
+#stage[data-ink='2'] {
+  --fg: #fff;
+  --chip: #313135;
+  --chip2: #44444a;
+  --face: #2a2a2e;
+  --btn: #55555c;
+  --bartext: #dcdce2;
+  --alert: #ff8f86;
+  --alt: #7aa7ff;
+  background: #1d1d1f;
+}
+#view {
+  position: absolute;
+  inset: 6% 6% max(92px, var(--foot, 0px) + 16px);
+  transition: bottom 0.32s var(--out);
+  user-select: none;
+}
+#view svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* 桌面端通过透明输入框编辑 SVG，光标、选区和输入法组合文本独立定位。 */
+
+#jp,
+#en {
+  position: absolute;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: transparent;
+  caret-color: transparent;
+  font-size: 16px;
+  outline: 0 !important;
+  cursor: text;
+  border-radius: 10px;
+  transition: background 0.2s;
+}
+#jp:focus,
+#en:focus {
+  opacity: 0;
+}
+@media (hover: hover) {
+  #jp:hover:not(:focus),
+  #en:hover:not(:focus) {
+    background: #8080900f;
+  }
+}
+#jp::placeholder,
+#en::placeholder {
+  color: transparent;
+}
+
+#caret,
+#sel,
+#comp {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  transform-origin: 0 100%;
+  display: none;
+}
+#caret {
+  background: var(--fg);
+  border-radius: 2px;
+  animation: blink 1.1s steps(1) infinite;
+}
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+#sel {
+  background: #3b82f633;
+  border-radius: 3px;
+}
+#comp {
+  background: var(--fg);
+  height: 2px;
+  border-radius: 2px;
+  opacity: 0.55;
+}
+
+/* 副标题入口与播放符号。隐藏时保留尺寸，供定位逻辑测量。 */
+
+#add,
+#marker {
+  position: absolute;
+  left: 0;
+  top: 0;
+  white-space: nowrap;
+  font-size: 13px;
+  line-height: 1;
+  border-radius: 99px;
+  padding: 10px 15px;
+  background: var(--chip);
+  color: var(--fg);
+  transition:
+    background 0.2s,
+    opacity 0.2s,
+    scale 0.2s var(--soft);
+}
+#add:hover,
+#marker:hover {
+  background: var(--chip2);
+}
+#marker:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+#add[hidden],
+#marker[hidden] {
+  display: block;
+  visibility: hidden;
+  opacity: 0;
+  scale: 0.9;
+  pointer-events: none;
+}
+#marker span {
+  color: #e9645f;
+}
+#marker em {
+  font-style: normal;
+  margin: 0 6px 0 0;
+}
+
+#subhint {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+  font-size: 13px;
+  line-height: 1;
+  border-radius: 99px;
+  padding: 10px 16px 10px 13px;
+  background: var(--chip);
+  color: var(--fg);
+  transition:
+    background 0.2s,
+    opacity 0.25s,
+    scale 0.3s var(--soft),
+    translate 0s;
+}
+#subhint:hover {
+  background: var(--chip2);
+}
+#subhint:active {
+  scale: 0.96;
+}
+#subhint[hidden] {
+  display: flex;
+  visibility: hidden;
+  opacity: 0;
+  scale: 0.9;
+  pointer-events: none;
+}
+#subhint svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  color: var(--alt);
+}
+#stage:has(#subhint:not([hidden])) #en {
+  background: #80809014;
+  animation: beckon 1.5s 0.35s var(--out) 2;
+}
+@media (hover: hover) {
+  #stage:has(#subhint:hover) #en {
+    background: #80809026;
+  }
+}
+@keyframes beckon {
+  from {
+    box-shadow: 0 0 0 0 #8080904d;
+  }
+  to {
+    box-shadow: 0 0 0 12px #80809000;
+  }
+}
+
+/* 编辑提示及缺字、补充字体、异体字、保存反馈。--foot 由脚本按实际高度更新。 */
+
+#note {
+  position: absolute;
+  left: 24px;
+  bottom: 18px;
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  max-width: calc(100% - 300px);
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #74747c;
+  text-wrap: balance;
+  transition: opacity 0.3s;
+}
+#stage[data-ink='2'] #note {
+  color: #b2b2b8;
+}
+#note[data-off],
+#stage:has(.fbar:not([hidden])) #note {
+  opacity: 0;
+}
+.tap {
+  display: none;
+}
+@media (hover: none) {
+  .tap {
+    display: inline;
+  }
+  .click {
+    display: none;
+  }
+}
+
+#footbar,
+.gone {
+  --h: 46px;
+  --in: 6px;
+  --r: 23px;
+}
+#footbar {
+  position: absolute;
+  left: 18px;
+  bottom: 18px;
+  z-index: 2;
+  max-width: calc(100% - 260px);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+#footbar > * {
+  pointer-events: auto;
+}
+#error:empty,
+.fbar[hidden] {
+  display: none !important;
+}
+.fbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--h);
+  padding: var(--in) var(--in) var(--in) 14px;
+  border-radius: var(--r);
+  background: var(--chip);
+  color: var(--bartext);
+  font-size: 12px;
+  line-height: 1.4;
+  letter-spacing: 0.03em;
+  text-align: left;
+  font-feature-settings: 'palt';
+  transition: background 0.2s;
+  animation: rise 0.34s var(--out);
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+.fbar.gone {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  animation: sink 0.14s ease-in forwards;
+}
+@keyframes sink {
+  to {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
+.fbar .txt {
+  flex: 1;
+  min-width: 0;
+}
+.fbar .pc span {
+  display: inline-block;
+}
+.fbar .sp {
+  display: none;
+}
+.fbar .ico {
+  flex: none;
+  display: block;
+  width: 17px;
+  height: 17px;
+}
+.fbar .ico.duo {
+  display: grid;
+}
+.fbar .ico svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.fbar.is-err .ico {
+  color: var(--alert);
+}
+.fbar a {
+  font-weight: 600;
+  color: inherit;
+  padding: 8px 5px;
+  margin: -8px -2px;
+  text-underline-offset: 3px;
+}
+.is-use a {
+  margin: -8px -5px;
+}
+.fbar .act {
+  flex: none;
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 58px;
+  height: calc(var(--h) - 2 * var(--in));
+  margin-left: 4px;
+  padding: 0 10px;
+  border-radius: calc(var(--r) - var(--in));
+  background: var(--btn);
+  color: var(--fg);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow: 0 1px 4px #0000001f;
+  transition:
+    background 0.2s,
+    scale 0.2s var(--soft);
+}
+.fbar .act:after {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--in));
+}
+.fbar .act:active,
+#altbtn:active .act {
+  scale: 0.94;
+}
+@media (hover: hover) {
+  #altbtn:hover,
+  #error .act:hover {
+    background: var(--chip2);
+  }
+}
+
+/* 异体字切换时的文字、预览下划线和逐字操作按钮 */
+
+.duo {
+  display: grid;
+}
+.duo > * {
+  grid-area: 1/1;
+  transition:
+    opacity 0.16s,
+    translate 0.3s var(--soft),
+    visibility 0.16s;
+}
+[data-on='0'] .duo > :last-child {
+  opacity: 0;
+  visibility: hidden;
+  translate: 0 7px;
+}
+[data-on='1'] .duo > :first-child {
+  opacity: 0;
+  visibility: hidden;
+  translate: 0 -7px;
+}
+
+.altline {
+  fill: none;
+  stroke: var(--alt);
+  stroke-width: 2px;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  opacity: 0.6;
+  transition:
+    stroke-width 0.22s var(--out),
+    opacity 0.22s;
+}
+.altline.on {
+  stroke-width: 3.5px;
+  opacity: 1;
+}
+@media (hover: hover) {
+  #stage:has(#altbtn:hover) .altline {
+    opacity: 1;
+  }
+}
+
+#althits {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+.althit {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  height: 34px;
+  border-radius: 99px;
+  translate: -50% 6px;
+  padding: 0 13px 0 10px;
+  white-space: nowrap;
+  font-size: 12px;
+  line-height: 1;
+  font-weight: 500;
+  color: var(--fg);
+  background: var(--face);
+  box-shadow:
+    0 0 0 1px #8080902e,
+    0 4px 14px #0000001a;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.16s,
+    translate 0.3s var(--out),
+    background 0.2s,
+    scale 0.2s var(--soft);
+}
+.althit:before {
+  content: '';
+  position: absolute;
+  inset: -5px -6px -12px;
+}
+.althit > span {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.althit svg {
+  display: block;
+  width: 17px;
+  height: 17px;
+}
+.althit.open,
+.althit:focus-visible {
+  opacity: 1;
+  translate: -50% 0;
+  pointer-events: auto;
+}
+.althit.open {
+  transition-delay: 0.05s, 0.05s, 0s, 0s;
+}
+.althit:hover {
+  background: var(--chip);
+}
+.althit:active {
+  scale: 0.95;
+}

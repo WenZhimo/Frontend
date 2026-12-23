@@ -1,0 +1,168 @@
+/* 全局色板、缓动与基础控件。画布内的局部配色在 editor.css 中定义。 */
+
+:root {
+  --ink: #1d1d1f;
+  --sub: #64646b;
+  --line: #d9d9de;
+  --page: #f6f6f7;
+  --soft: cubic-bezier(0.3, 1.12, 0.45, 1);
+  --out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  color-scheme: light;
+}
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font:
+    14px/1.6 'Microsoft YaHei UI',
+    'PingFang SC',
+    'Noto Sans CJK SC',
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+  border: 0;
+  background: none;
+  padding: 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--fg, #1d1d1f);
+  outline-offset: 2px;
+}
+
+/* 页头和页面网格 */
+
+main {
+  max-width: 1180px;
+  margin: auto;
+  padding: 0 24px 22px;
+  min-height: 100svh;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+}
+header {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  min-height: 88px;
+  padding-block: 16px;
+}
+h1 {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1;
+}
+h1 svg {
+  display: block;
+  height: 32px;
+  width: auto;
+  max-width: 100%;
+}
+.tag,
+.link {
+  white-space: nowrap;
+}
+.tag {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  color: #a6312d;
+  background: #ffe9e5;
+  border: 1px solid #efbbb5;
+  border-radius: 99px;
+  padding: 7px 11px;
+}
+.credits {
+  border-left: 1px solid #c9c9ce;
+  padding-left: 20px;
+  margin-left: 4px;
+  font-size: 13px;
+}
+.source {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+}
+.source a {
+  color: #245d90;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+.source a::after {
+  content: '↗';
+  display: inline-block;
+  margin-left: 4px;
+}
+.source a:hover {
+  color: #103c67;
+}
+.account,
+.credits p {
+  color: #53535b;
+}
+.account {
+  white-space: nowrap;
+}
+.credits p {
+  margin: 3px 0 0;
+}
+.link {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13.5px;
+  color: var(--sub);
+  border-radius: 99px;
+  padding: 9px 14px;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+.link:hover {
+  background: #e9e9ec;
+  color: var(--ink);
+}
+
+/* 页脚与使用说明入口 */
+
+footer {
+  padding-top: 16px;
+  font-size: 11px;
+  line-height: 1.8;
+  color: #717179;
+}
+footer p {
+  margin: 0;
+  text-wrap: pretty;
+}
+.work-credit {
+  margin-right: 1em;
+  color: #53535b;
+}
+footer a,
+footer button {
+  color: inherit;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+}
+footer a:hover,
+footer button:hover {
+  color: var(--ink);
+}
+footer button {
+  text-decoration: underline;
+  margin-left: 0.65em;
+}

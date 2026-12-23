@@ -1,0 +1,596 @@
+/* 工具按钮与展开面板共用 --s 作为基准尺寸。 */
+
+#tools {
+  --s: 46px;
+  position: absolute;
+  right: 18px;
+  bottom: 18px;
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  z-index: 3;
+  color: var(--fg);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.tool {
+  position: relative;
+  flex: none;
+  width: var(--s);
+  height: var(--s);
+}
+.pill {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: calc(var(--s) / 2);
+  background: var(--chip);
+  overflow: hidden;
+  touch-action: none;
+  transition:
+    height 0.4s var(--soft),
+    background 0.2s,
+    box-shadow 0.3s;
+}
+.tool:hover .pill {
+  background: var(--chip2);
+}
+.tool.on .pill {
+  height: calc(var(--s) + 158px);
+  background: var(--face);
+  box-shadow:
+    0 0 0 1px #8080902e,
+    0 12px 34px #0000001f;
+}
+.tool > button,
+.face {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: var(--s);
+  height: var(--s);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+.tool svg {
+  width: 22px;
+  height: 22px;
+  transition: scale 0.3s var(--soft);
+}
+.tool > button:active svg {
+  scale: 0.86;
+}
+
+.tool:has(:focus-visible) .pill,
+.swatch:has(:focus-visible) i {
+  outline: 2px solid var(--fg, #1d1d1f);
+  outline-offset: 2px;
+}
+.tool > button:focus-visible {
+  outline: 0 !important;
+}
+
+.cap {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 168px);
+  translate: -50% 8px;
+  white-space: nowrap;
+  font-size: 12px;
+  line-height: 1;
+  color: var(--fg);
+  background: var(--face);
+  padding: 7px 11px;
+  border-radius: 99px;
+  box-shadow:
+    0 0 0 1px #8080902e,
+    0 4px 14px #0000001a;
+  opacity: 0;
+  transition:
+    opacity 0.16s,
+    translate 0.3s var(--out);
+  pointer-events: none;
+}
+.tool.on .cap {
+  opacity: 1;
+  translate: -50% 0;
+  transition-delay: 0.1s;
+}
+
+/* 字距和副标题大小共用滑轨。--at 为当前值，--home 为重置刻度。 */
+
+.rail {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--s) + 4px);
+  width: 30px;
+  height: 138px;
+  translate: -50% 0;
+  border-radius: 15px;
+  background: var(--chip2);
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 0.18s;
+  touch-action: none;
+  cursor: ns-resize;
+}
+.rail:focus-within {
+  outline: 2px solid var(--alt);
+  outline-offset: 2px;
+}
+.tool.on .rail {
+  opacity: 1;
+  transition-delay: 0.08s;
+}
+.rail b {
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--at);
+  min-height: 30px;
+  background: var(--fg);
+  transition: height 0.12s var(--out);
+}
+.rail:active b {
+  transition: none;
+}
+.rail b:after {
+  content: '';
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  width: 12px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--face);
+  translate: -50% 0;
+}
+.rail i {
+  position: absolute;
+  left: -1px;
+  width: 5px;
+  height: 2px;
+  background: #8a8a92;
+  bottom: var(--home);
+}
+.rail i + i {
+  left: auto;
+  right: -1px;
+}
+.rail input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+
+/* 色板的 --c、--n 分别指定预览颜色和排列顺序。 */
+
+.swatch {
+  position: absolute;
+  left: 0;
+  width: var(--s);
+  height: 46px;
+  bottom: calc(var(--s) + 6px + var(--n) * 47px);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  opacity: 0;
+  translate: 0 26px;
+  transition:
+    opacity 0.16s,
+    translate 0.36s var(--soft);
+  pointer-events: none;
+}
+.tool:not(.on) .swatch {
+  visibility: hidden;
+}
+.tool.on .swatch {
+  opacity: 1;
+  translate: 0 0;
+  transition-delay: calc(0.05s + var(--n) * 0.045s);
+  pointer-events: auto;
+}
+.swatch input {
+  position: absolute;
+  opacity: 0;
+}
+.swatch i {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow: inset 0 0 0 1px #8080904d;
+  transition:
+    scale 0.25s var(--soft),
+    box-shadow 0.2s;
+}
+.swatch:hover i {
+  scale: 1.12;
+}
+.swatch:has(:checked) i {
+  box-shadow:
+    inset 0 0 0 1px #8080904d,
+    0 0 0 3px var(--face),
+    0 0 0 5px var(--fg);
+}
+.swatch span {
+  position: absolute;
+  right: calc(100% + 10px);
+  font-size: 12px;
+  line-height: 1;
+  white-space: nowrap;
+  background: var(--face);
+  padding: 7px 10px;
+  border-radius: 99px;
+  box-shadow:
+    0 0 0 1px #8080902e,
+    0 4px 14px #0000001a;
+  opacity: 0;
+  translate: 6px 0;
+  transition:
+    opacity 0.15s,
+    translate 0.2s var(--out);
+  pointer-events: none;
+}
+.swatch:hover span {
+  opacity: 1;
+  translate: 0 0;
+  transition-delay: 0.14s;
+}
+
+/* 导出按钮按 data-state 切换待机、设置、导出中和完成状态。 */
+
+#saver {
+  --pad: 12px;
+  --edge: 12px;
+  position: relative;
+  flex: none;
+  width: var(--s);
+  height: var(--s);
+  margin-left: 4px;
+}
+#export {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: var(--s);
+  height: var(--s);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: calc(var(--s) / 2);
+  background: var(--fg);
+  color: var(--face);
+  font-weight: 600;
+  overflow: hidden;
+  transition:
+    width 0.4s var(--soft),
+    right 0.4s var(--soft),
+    background 0.2s,
+    scale 0.18s var(--out),
+    opacity 0.2s;
+}
+#saver:not([data-state='idle']) #export {
+  width: 248px;
+}
+#stage[data-ink='2'] #export {
+  color: #1d1d1f;
+}
+#export:active {
+  scale: 0.97;
+}
+#export:disabled {
+  opacity: 0.3;
+  pointer-events: none;
+}
+#export .box {
+  flex: none;
+  width: var(--s);
+  height: var(--s);
+  display: grid;
+  place-items: center;
+  transition: margin 0.4s var(--soft);
+}
+#export svg {
+  width: 22px;
+  height: 22px;
+  overflow: visible;
+}
+#export .label {
+  display: grid;
+  grid-template-columns: 0fr;
+  transition: grid-template-columns 0.42s var(--soft);
+}
+#export .label > span {
+  display: grid;
+  overflow: hidden;
+  min-width: 0;
+  white-space: nowrap;
+}
+#export .label em {
+  grid-area: 1/1;
+  font-style: normal;
+  padding-right: 22px;
+  opacity: 0;
+  translate: 0 9px;
+  transition:
+    opacity 0.2s,
+    translate 0.34s var(--soft);
+}
+#saver:not([data-state='idle']) .label {
+  grid-template-columns: 1fr;
+}
+#saver:not([data-state='idle']) .box {
+  margin-left: 4px;
+  margin-right: -8px;
+}
+
+#saver[data-state='open'] .go,
+#saver[data-state='busy'] .wait,
+#saver[data-state='done'] .ok {
+  opacity: 1;
+  translate: 0 0;
+  transition-delay: 0.07s;
+}
+#export .ok {
+  color: #1d1d1f;
+}
+#saver[data-state='done'] .ok {
+  transition-delay: 0.13s;
+}
+#saver[data-state='done'] .wait {
+  transition-duration: 0.12s;
+}
+#saver[data-state='busy'] .go,
+#saver[data-state='done'] .go,
+#saver[data-state='done'] .wait {
+  translate: 0 -9px;
+}
+
+/* 下载图标与完成动画 */
+
+.arrow {
+  transition:
+    translate 0.35s var(--soft),
+    opacity 0.15s;
+}
+@media (hover: hover) {
+  #saver[data-state='idle'] #export:hover .arrow,
+  #saver[data-state='open'] #export:hover .arrow {
+    animation: dip 0.62s var(--soft);
+  }
+}
+@keyframes dip {
+  0% {
+    translate: 0 0;
+  }
+  38% {
+    translate: 0 4px;
+  }
+  70% {
+    translate: 0 -1px;
+  }
+  100% {
+    translate: 0 0;
+  }
+}
+#saver[data-state='busy'] .arrow {
+  animation: fall 0.62s -0.384s cubic-bezier(0.5, 0, 0.6, 1) infinite;
+}
+@keyframes fall {
+  0% {
+    translate: 0 -15px;
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  62% {
+    translate: 0 3px;
+    opacity: 1;
+  }
+  84%,
+  100% {
+    translate: 0 12px;
+    opacity: 0;
+  }
+}
+
+.tray {
+  transition:
+    translate 0.3s var(--soft),
+    opacity 0.2s;
+}
+#saver[data-state='busy'] .tray {
+  animation: catch 0.62s -0.384s infinite;
+}
+@keyframes catch {
+  0%,
+  58% {
+    translate: 0 0;
+  }
+  72% {
+    translate: 0 2px;
+  }
+  100% {
+    translate: 0 0;
+  }
+}
+.tick {
+  stroke: #1d1d1f;
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+  opacity: 0;
+  transition:
+    opacity 0.08s,
+    stroke-dashoffset 0s 0.08s;
+}
+#saver[data-state='done'] .tick {
+  stroke-dashoffset: 0;
+  opacity: 1;
+  transition: stroke-dashoffset 0.36s 0.1s var(--out);
+}
+#saver[data-state='done'] .arrow,
+#saver[data-state='done'] .tray {
+  opacity: 0;
+  animation: none;
+}
+
+#export:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(100deg, #ff9a8c, #ffce9c 28%, #ffe789 48%, #c5ea82 64%, #8fdcae 80%, #6fd0d0);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+#saver[data-state='done'] #export:after {
+  opacity: 1;
+  transition: none;
+  animation: ribbon 0.5s var(--out);
+}
+#export > * {
+  position: relative;
+  z-index: 1;
+}
+#saver[data-state='done'] #export {
+  background: #0000;
+  transition:
+    width 0.4s var(--soft),
+    right 0.4s var(--soft),
+    background 0s 0.5s,
+    scale 0.18s var(--out);
+}
+@keyframes ribbon {
+  from {
+    translate: -100% 0;
+  }
+  to {
+    translate: 0 0;
+  }
+}
+
+/* 导出选项。--k 为选项总数，--i 为当前选项的下标。 */
+
+#sheet {
+  position: absolute;
+  right: calc(-1 * var(--edge));
+  bottom: calc(-1 * var(--pad));
+  width: 272px;
+  padding: 18px 16px calc(var(--s) + 2 * var(--pad) + 2px);
+  border-radius: 30px;
+  background: var(--face);
+  box-shadow:
+    0 0 0 1px #8080902e,
+    0 18px 50px #00000026;
+  clip-path: inset(
+    calc(100% - var(--s) - var(--pad)) var(--edge) var(--pad) calc(100% - var(--s) - var(--edge)) round 26px
+  );
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    clip-path 0.42s var(--soft),
+    opacity 0.14s 0.16s,
+    visibility 0s 0.3s;
+}
+#saver:not([data-state='idle']) #sheet {
+  clip-path: inset(-70px round 80px);
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0s;
+}
+#saver[data-state='busy'] #sheet {
+  pointer-events: none;
+}
+#sheet p {
+  margin: 0 0 8px;
+  font-size: 12px;
+  line-height: 1.2;
+  color: #85858c;
+}
+#sheet .seg + p {
+  margin-top: 14px;
+}
+
+.seg {
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  background: var(--chip);
+  border-radius: 12px;
+  padding: 3px;
+}
+.seg:before {
+  content: '';
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc((100% - 6px) / var(--k));
+  border-radius: 9px;
+  background: var(--face);
+  box-shadow: 0 1px 4px #00000024;
+  translate: calc(var(--i, 0) * 100%) 0;
+  transition: translate 0.34s var(--soft);
+}
+#stage[data-ink='2'] .seg:before {
+  background: #55555c;
+}
+.seg label {
+  position: relative;
+  cursor: pointer;
+}
+.seg input {
+  position: absolute;
+  opacity: 0;
+}
+.seg span {
+  display: grid;
+  place-items: center;
+  height: 38px;
+  font-size: 13.5px;
+  border-radius: 9px;
+}
+.seg input:checked + span {
+  font-weight: 600;
+}
+.seg input:focus-visible + span {
+  outline: 2px solid var(--fg);
+}
+
+#wide {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition:
+    grid-template-rows 0.34s var(--soft),
+    opacity 0.2s;
+}
+#wide > div {
+  overflow: hidden;
+  min-height: 0;
+}
+#wide p {
+  margin-top: 14px;
+}
+#sheet[data-format='svg'] #wide {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+}
+#info[data-bad] {
+  color: #b3261e !important;
+}
+#stage[data-ink='2'] #info[data-bad] {
+  color: #ffb4ab !important;
+}
+#info {
+  margin: 12px 0 0 !important;
+  font-variant-numeric: tabular-nums;
+}

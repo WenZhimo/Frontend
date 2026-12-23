@@ -1,0 +1,277 @@
+/* 原生 dialog 的入场、退场和遮罩，以及通用标题栏。 */
+
+dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  height: fit-content;
+  overflow: hidden;
+  flex-direction: column;
+  border: 0;
+  padding: 0;
+  width: min(860px, calc(100vw - 32px));
+  max-height: min(760px, 86svh);
+  border-radius: 22px;
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 30px 90px #0000003d;
+  opacity: 0;
+  translate: 0 18px;
+  scale: 0.98;
+  transition:
+    opacity 0.2s,
+    translate 0.36s var(--soft),
+    scale 0.36s var(--soft),
+    overlay 0.25s allow-discrete,
+    display 0.25s allow-discrete;
+}
+dialog[open] {
+  display: flex;
+  opacity: 1;
+  translate: 0 0;
+  scale: 1;
+}
+@starting-style {
+  dialog[open] {
+    opacity: 0;
+    translate: 0 18px;
+    scale: 0.98;
+  }
+}
+dialog::backdrop {
+  background: #1d1d1f59;
+  opacity: 0;
+  transition:
+    opacity 0.25s,
+    overlay 0.25s allow-discrete,
+    display 0.25s allow-discrete;
+}
+dialog[open]::backdrop {
+  opacity: 1;
+}
+@starting-style {
+  dialog[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+.bar {
+  flex: none;
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 20px 24px 14px;
+}
+.bar h2 {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.3;
+}
+.bar span {
+  color: var(--sub);
+  font-size: 13px;
+}
+.close {
+  margin-left: auto;
+  align-self: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #f0f0f2;
+  display: grid;
+  place-items: center;
+  transition: background 0.2s;
+}
+.close:hover {
+  background: #e4e4e8;
+}
+
+/* 字形表的分组标题与可点击字形 */
+
+#chars {
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0 24px 26px;
+  margin: 0;
+}
+#chars h3 {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin: 0 -24px;
+  padding: 10px 24px;
+  background: #fffffff2;
+  font-size: 12.5px;
+  font-weight: 400;
+  color: var(--sub);
+}
+#chars .explain {
+  margin: 0 0 8px;
+  color: var(--sub);
+  font-size: 13px;
+}
+.glyphs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(46px, 1fr));
+  gap: 2px;
+  margin: 0 -6px 14px;
+}
+.glyphs svg {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+}
+.glyphs button {
+  border-radius: 9px;
+}
+.glyphs button:hover,
+.glyphs button:focus-visible {
+  background: #f0f0f2;
+}
+
+/* 移动端图片保存与系统分享。透明图片用棋盘格预览。 */
+
+#keep {
+  width: min(520px, calc(100vw - 32px));
+}
+#keep .bar {
+  align-items: center;
+}
+#keep-title {
+  outline: 0;
+}
+#keep-body {
+  overflow: auto;
+  overscroll-behavior: contain;
+  display: grid;
+  gap: 14px;
+  padding: 0 24px 24px;
+}
+#keep p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: var(--sub);
+  text-wrap: pretty;
+}
+#keep-how span,
+#keep-use span {
+  display: inline-block;
+}
+#keep #keep-use {
+  font-size: 12px;
+  line-height: 1.6;
+  color: #8a8a91;
+}
+#keep-use a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+
+#keep-mat {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  padding: 18px;
+  border-radius: 16px;
+  background: #f0f0f2;
+}
+#keep-img {
+  display: block;
+  max-width: 100%;
+  max-height: min(380px, 86svh - 260px);
+  background: #fff;
+  box-shadow:
+    0 0 0 1px #1d1d1f1f,
+    0 2px 10px #0000000f;
+  -webkit-touch-callout: default;
+  -webkit-user-select: auto;
+  user-select: auto;
+}
+#keep[data-bg='clear'] #keep-img {
+  background: repeating-conic-gradient(#fff 0 25%, #e6e6ea 0 50%) 0 0/16px 16px;
+}
+#keep[data-bg='clear'][data-ink='2'] #keep-img {
+  background: repeating-conic-gradient(#1d1d1f 0 25%, #313135 0 50%) 0 0/16px 16px;
+}
+
+#keep-acts {
+  display: grid;
+  gap: 8px;
+}
+#keep-acts button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 50px;
+  border-radius: 25px;
+  background: #f0f0f2;
+  font-weight: 600;
+  transition:
+    background 0.2s,
+    scale 0.18s var(--out);
+}
+#keep-acts button:active {
+  scale: 0.98;
+}
+#keep-acts button:not([hidden]):first-child,
+#keep-acts [hidden]:first-child + button {
+  background: var(--ink);
+  color: #fff;
+}
+#keep [hidden],
+#keep-acts:not(:has(button:not([hidden]))),
+#keep-msg:empty {
+  display: none !important;
+}
+#keep #keep-msg {
+  color: #b3261e;
+}
+
+/* 本地使用说明、来源与第三方许可 */
+
+#about {
+  width: min(620px, calc(100% - 32px));
+}
+#about .content {
+  padding: 0 24px 24px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  line-height: 1.8;
+  color: #55555b;
+}
+#about h3 {
+  font-size: 14px;
+  color: var(--ink);
+  margin: 1.1em 0 0.3em;
+}
+#about p {
+  margin: 0.3em 0 0.6em;
+}
+#about ul {
+  padding-left: 1.45em;
+  margin: 0.4em 0;
+}
+#about li {
+  margin: 0.5em 0;
+}
+#about small {
+  display: block;
+  overflow-wrap: anywhere;
+}
+#about details {
+  padding: 0.5em 0;
+  border-top: 1px solid var(--line);
+}
+#about summary {
+  cursor: pointer;
+  font-weight: 500;
+  color: var(--ink);
+}
+#about a {
+  display: inline-block;
+  padding: 0.4em 0;
+  color: inherit;
+  text-underline-offset: 3px;
+}
